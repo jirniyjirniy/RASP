@@ -1,0 +1,32 @@
+[
+  {
+    "model": "shop.product",
+    "pk": 1,
+    "fields": {
+      "name": "Mechanical Keyboard",
+      "price": "79.00",
+      "description": "Tactile switches, USB-C. A solid daily driver.",
+      "created_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "shop.product",
+    "pk": 2,
+    "fields": {
+      "name": "Wireless Mouse",
+      "price": "29.50",
+      "description": "Ergonomic, 2.4GHz, silent clicks.",
+      "created_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "shop.product",
+    "pk": 3,
+    "fields": {
+      "name": "USB-C Hub",
+      "price": "45.00",
+      "description": "7-in-1 hub: HDMI, SD, 3x USB-A, PD passthrough.",
+      "created_at": "2026-01-01T00:00:00Z"
+    }
+  }
+]
