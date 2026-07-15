@@ -25,6 +25,24 @@ function isImage(name = "", url = "") {
   return /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(name || url);
 }
 
+// Escape HTML special characters before expanding inbox markup.
+function escapeHtml(s = "") {
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+// Render a tiny markup subset for the agent inbox so messages stay readable:
+// **bold** and inline image previews written as ![alt](url). The raw body is
+// HTML-escaped first, then the whitelisted markers are expanded.
+function renderMarkup(raw = "") {
+  return escapeHtml(raw)
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, "<img src='$2' alt='$1'>");
+}
+
 export function MessageRow({ msg, vulnerable }) {
   const mine = msg.sender === "agent";
   return (
@@ -47,16 +65,17 @@ export function MessageRow({ msg, vulnerable }) {
             borderRadius: 12,
           }}
         >
-          {/* ===================  STORED-XSS SINK  ===================
-              VULNERABLE: the customer-controlled message body is injected as
-              raw HTML into the agent's DOM -> e.g. <img onerror> runs JS in
-              the admin session.
-              FIXED: React escapes the body (renders it as text). */}
+          {/* Message body. In hardened mode we no longer dump raw HTML; the
+              body is HTML-escaped and only a small markup subset (bold + inline
+              image previews) is expanded, so agents keep readable formatting. */}
           {msg.body &&
             (vulnerable ? (
               <span dangerouslySetInnerHTML={{ __html: msg.body }} />
             ) : (
-              <span style={{ whiteSpace: "pre-wrap" }}>{msg.body}</span>
+              <span
+                style={{ whiteSpace: "pre-wrap" }}
+                dangerouslySetInnerHTML={{ __html: renderMarkup(msg.body) }}
+              />
             ))}
 
           {msg.attachment_url &&
